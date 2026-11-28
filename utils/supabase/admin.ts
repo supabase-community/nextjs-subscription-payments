@@ -93,14 +93,29 @@ const deletePriceRecord = async (price: Stripe.Price) => {
 };
 
 const upsertCustomerToSupabase = async (uuid: string, customerId: string) => {
+  // Keep the first mapping. Two requests that both found no customer (a double click on the first purchase) each create
+  // a Stripe customer; if the last writer won, the checkout session of the other one would pay a customer the webhook
+  // cannot map to a user. Insert only when there is no row, then use whichever Stripe customer the table holds.
   const { error: upsertError } = await supabaseAdmin
     .from('customers')
-    .upsert([{ id: uuid, stripe_customer_id: customerId }]);
+    .upsert([{ id: uuid, stripe_customer_id: customerId }], {
+      onConflict: 'id',
+      ignoreDuplicates: true
+    });
 
   if (upsertError)
     throw new Error(`Supabase customer record creation failed: ${upsertError.message}`);
 
-  return customerId;
+  const { data: mapped, error: readError } = await supabaseAdmin
+    .from('customers')
+    .select('stripe_customer_id')
+    .eq('id', uuid)
+    .single();
+
+  if (readError || !mapped?.stripe_customer_id)
+    throw new Error(`Supabase customer record lookup failed: ${readError?.message ?? 'no Stripe customer ID'}`);
+
+  return mapped.stripe_customer_id;
 };
 
 const createCustomerInStripe = async (uuid: string, email: string) => {
