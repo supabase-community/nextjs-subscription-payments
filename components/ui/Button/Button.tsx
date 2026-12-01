@@ -1,35 +1,31 @@
 'use client';
 
-import cn from 'classnames';
-import React, { forwardRef, useRef, ButtonHTMLAttributes } from 'react';
-import { mergeRefs } from 'react-merge-refs';
+import React from 'react';
 
+import { cn } from '@/utils/cn';
 import LoadingDots from '@/components/ui/LoadingDots';
 
 import styles from './Button.module.css';
 
-interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface Props extends React.ComponentProps<'button'> {
   variant?: 'slim' | 'flat';
   active?: boolean;
   width?: number;
   loading?: boolean;
-  Component?: React.ComponentType;
 }
 
-const Button = forwardRef<HTMLButtonElement, Props>((props, buttonRef) => {
-  const {
-    className,
-    variant = 'flat',
-    children,
-    active,
-    width,
-    loading = false,
-    disabled = false,
-    style = {},
-    Component = 'button',
-    ...rest
-  } = props;
-  const ref = useRef(null);
+// In React 19 `ref` is a regular prop, so it reaches the <button> through `...rest`.
+export default function Button({
+  className,
+  variant = 'flat',
+  children,
+  active,
+  width,
+  loading = false,
+  disabled = false,
+  style = {},
+  ...rest
+}: Props) {
   const rootClassName = cn(
     styles.root,
     {
@@ -40,10 +36,9 @@ const Button = forwardRef<HTMLButtonElement, Props>((props, buttonRef) => {
     className
   );
   return (
-    <Component
+    <button
       aria-pressed={active}
       data-variant={variant}
-      ref={mergeRefs([ref, buttonRef])}
       className={rootClassName}
       disabled={disabled}
       style={{
@@ -58,9 +53,6 @@ const Button = forwardRef<HTMLButtonElement, Props>((props, buttonRef) => {
           <LoadingDots />
         </i>
       )}
-    </Component>
+    </button>
   );
-});
-Button.displayName = 'Button';
-
-export default Button;
+}

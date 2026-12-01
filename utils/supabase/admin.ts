@@ -2,7 +2,7 @@ import { toDateTime } from '@/utils/helpers';
 import { stripe } from '@/utils/stripe/config';
 import { createClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
-import type { Database, Tables, TablesInsert } from 'types_db';
+import type { Database, Json, Tables, TablesInsert } from '@/types_db';
 
 type Product = Tables<'products'>;
 type Price = Tables<'prices'>;
@@ -10,11 +10,11 @@ type Price = Tables<'prices'>;
 // Change to control trial period length
 const TRIAL_PERIOD_DAYS = 0;
 
-// Note: supabaseAdmin uses the SERVICE_ROLE_KEY which you must only use in a secure server-side context
-// as it has admin privileges and overwrites RLS policies!
+// Note: supabaseAdmin uses the SUPABASE_SECRET_KEY which you must only use in a secure server-side context
+// as it has admin privileges and bypasses RLS policies!
 const supabaseAdmin = createClient<Database>(
   process.env.NEXT_PUBLIC_SUPABASE_URL || '',
-  process.env.SUPABASE_SERVICE_ROLE_KEY || ''
+  process.env.SUPABASE_SECRET_KEY || ''
 );
 
 const upsertProductRecord = async (product: Stripe.Product) => {
@@ -40,14 +40,15 @@ const upsertPriceRecord = async (
   retryCount = 0,
   maxRetries = 3
 ) => {
-  const priceData: Price = {
+  const priceData: TablesInsert<'prices'> = {
     id: price.id,
     product_id: typeof price.product === 'string' ? price.product : '',
     active: price.active,
     currency: price.currency,
-    type: price.type,
+    // Stripe types its enums as open strings; the database enums list the values this template stores.
+    type: price.type as Price['type'],
     unit_amount: price.unit_amount ?? null,
-    interval: price.recurring?.interval ?? null,
+    interval: (price.recurring?.interval ?? null) as Price['interval'],
     interval_count: price.recurring?.interval_count ?? null,
     trial_period_days: price.recurring?.trial_period_days ?? TRIAL_PERIOD_DAYS
   };
@@ -221,13 +222,27 @@ const copyBillingDetailsToCustomer = async (
   const customer = payment_method.customer as string;
   const { name, phone, address } = payment_method.billing_details;
   if (!name || !phone || !address) return;
-  //@ts-ignore
-  await stripe.customers.update(customer, { name, phone, address });
+  await stripe.customers.update(customer, {
+    name,
+    phone,
+    // Stripe returns null for empty address fields but only accepts strings when updating
+    address: {
+      city: address.city ?? undefined,
+      country: address.country ?? undefined,
+      line1: address.line1 ?? undefined,
+      line2: address.line2 ?? undefined,
+      postal_code: address.postal_code ?? undefined,
+      state: address.state ?? undefined
+    }
+  });
+  // The details for the payment method's type, e.g. `payment_method.card` for cards
+  const details = payment_method[payment_method.type as keyof Stripe.PaymentMethod];
   const { error: updateError } = await supabaseAdmin
     .from('users')
     .update({
       billing_address: { ...address },
-      payment_method: { ...payment_method[payment_method.type] }
+      payment_method:
+        details && typeof details === 'object' ? ({ ...details } as Json) : null
     })
     .eq('id', uuid);
   if (updateError) throw new Error(`Customer update failed: ${updateError.message}`);
@@ -256,16 +271,18 @@ const manageSubscriptionStatusChange = async (
   const subscription = await stripe.subscriptions.retrieve(subscriptionId, {
     expand: ['default_payment_method']
   });
+  // This template sells one price per subscription, so the first item carries the
+  // price, quantity and billing period (Stripe moved the period from the subscription
+  // to its items in API version 2025-03-31.basil).
+  const item = subscription.items.data[0];
   // Upsert the latest status of the subscription object.
   const subscriptionData: TablesInsert<'subscriptions'> = {
     id: subscription.id,
     user_id: uuid,
     metadata: subscription.metadata,
-    status: subscription.status,
-    price_id: subscription.items.data[0].price.id,
-    //TODO check quantity on subscription
-    // @ts-ignore
-    quantity: subscription.quantity,
+    status: subscription.status as TablesInsert<'subscriptions'>['status'],
+    price_id: item.price.id,
+    quantity: item.quantity ?? null,
     cancel_at_period_end: subscription.cancel_at_period_end,
     cancel_at: subscription.cancel_at
       ? toDateTime(subscription.cancel_at).toISOString()
@@ -273,12 +290,8 @@ const manageSubscriptionStatusChange = async (
     canceled_at: subscription.canceled_at
       ? toDateTime(subscription.canceled_at).toISOString()
       : null,
-    current_period_start: toDateTime(
-      subscription.current_period_start
-    ).toISOString(),
-    current_period_end: toDateTime(
-      subscription.current_period_end
-    ).toISOString(),
+    current_period_start: toDateTime(item.current_period_start).toISOString(),
+    current_period_end: toDateTime(item.current_period_end).toISOString(),
     created: toDateTime(subscription.created).toISOString(),
     ended_at: subscription.ended_at
       ? toDateTime(subscription.ended_at).toISOString()
@@ -303,7 +316,6 @@ const manageSubscriptionStatusChange = async (
   // For a new subscription copy the billing details to the customer object.
   // NOTE: This is a costly operation and should happen at the very end.
   if (createAction && subscription.default_payment_method && uuid)
-    //@ts-ignore
     await copyBillingDetailsToCustomer(
       uuid,
       subscription.default_payment_method as Stripe.PaymentMethod

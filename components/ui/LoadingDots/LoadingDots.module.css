@@ -1,3 +1,5 @@
+@reference '../../../styles/main.css';
+
 .root {
   @apply inline-flex text-center items-center leading-7;
 }

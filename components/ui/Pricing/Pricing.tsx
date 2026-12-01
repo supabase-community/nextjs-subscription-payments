@@ -3,11 +3,10 @@
 import Button from '@/components/ui/Button';
 import LogoCloud from '@/components/ui/LogoCloud';
 import type { Tables } from '@/types_db';
-import { getStripe } from '@/utils/stripe/client';
 import { checkoutWithStripe } from '@/utils/stripe/server';
 import { getErrorRedirect } from '@/utils/helpers';
 import { User } from '@supabase/supabase-js';
-import cn from 'classnames';
+import { cn } from '@/utils/cn';
 import { useRouter, usePathname } from 'next/navigation';
 import { useState } from 'react';
 
@@ -54,7 +53,7 @@ export default function Pricing({ user, products, subscription }: Props) {
       return router.push('/signin/signup');
     }
 
-    const { errorRedirect, sessionId } = await checkoutWithStripe(
+    const { errorRedirect, url } = await checkoutWithStripe(
       price,
       currentPath
     );
@@ -64,7 +63,7 @@ export default function Pricing({ user, products, subscription }: Props) {
       return router.push(errorRedirect);
     }
 
-    if (!sessionId) {
+    if (!url) {
       setPriceIdLoading(undefined);
       return router.push(
         getErrorRedirect(
@@ -75,10 +74,8 @@ export default function Pricing({ user, products, subscription }: Props) {
       );
     }
 
-    const stripe = await getStripe();
-    stripe?.redirectToCheckout({ sessionId });
-
-    setPriceIdLoading(undefined);
+    // Send the user to the Stripe-hosted Checkout page
+    window.location.assign(url);
   };
 
   if (!products.length) {
@@ -121,9 +118,9 @@ export default function Pricing({ user, products, subscription }: Props) {
                   type="button"
                   className={`${
                     billingInterval === 'month'
-                      ? 'relative w-1/2 bg-zinc-700 border-zinc-800 shadow-sm text-white'
+                      ? 'relative w-1/2 bg-zinc-700 border-zinc-800 shadow-xs text-white'
                       : 'ml-0.5 relative w-1/2 border border-transparent text-zinc-400'
-                  } rounded-md m-1 py-2 text-sm font-medium whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-pink-500 focus:ring-opacity-50 focus:z-10 sm:w-auto sm:px-8`}
+                  } rounded-md m-1 py-2 text-sm font-medium whitespace-nowrap focus:outline-hidden focus:ring-2 focus:ring-pink-500/50 focus:z-10 sm:w-auto sm:px-8`}
                 >
                   Monthly billing
                 </button>
@@ -134,9 +131,9 @@ export default function Pricing({ user, products, subscription }: Props) {
                   type="button"
                   className={`${
                     billingInterval === 'year'
-                      ? 'relative w-1/2 bg-zinc-700 border-zinc-800 shadow-sm text-white'
+                      ? 'relative w-1/2 bg-zinc-700 border-zinc-800 shadow-xs text-white'
                       : 'ml-0.5 relative w-1/2 border border-transparent text-zinc-400'
-                  } rounded-md m-1 py-2 text-sm font-medium whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-pink-500 focus:ring-opacity-50 focus:z-10 sm:w-auto sm:px-8`}
+                  } rounded-md m-1 py-2 text-sm font-medium whitespace-nowrap focus:outline-hidden focus:ring-2 focus:ring-pink-500/50 focus:z-10 sm:w-auto sm:px-8`}
                 >
                   Yearly billing
                 </button>
@@ -158,7 +155,7 @@ export default function Pricing({ user, products, subscription }: Props) {
                 <div
                   key={product.id}
                   className={cn(
-                    'flex flex-col rounded-lg shadow-sm divide-y divide-zinc-600 bg-zinc-900',
+                    'flex flex-col rounded-lg shadow-xs divide-y divide-zinc-600 bg-zinc-900',
                     {
                       'border border-pink-500': subscription
                         ? product.name === subscription?.prices?.products?.name

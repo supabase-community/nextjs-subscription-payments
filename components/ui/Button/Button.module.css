@@ -1,5 +1,7 @@
+@reference '../../../styles/main.css';
+
 .root {
-  @apply bg-white text-zinc-800 cursor-pointer inline-flex px-10 rounded-sm leading-6  transition ease-in-out duration-150 shadow-sm font-semibold text-center justify-center uppercase py-4 border border-transparent items-center;
+  @apply bg-white text-zinc-800 cursor-pointer inline-flex px-10 rounded-xs leading-6  transition ease-in-out duration-150 shadow-xs font-semibold text-center justify-center uppercase py-4 border border-transparent items-center;
 }
 
 .root:hover {
@@ -7,7 +9,7 @@
 }
 
 .root:focus {
-  @apply outline-none ring-2 ring-pink-500 ring-opacity-50;
+  @apply outline-hidden ring-2 ring-pink-500/50;
 }
 
 .root[data-active] {

@@ -1,3 +1,5 @@
+@reference '../../../styles/main.css';
+
 .root {
   @apply sticky top-0 bg-black z-40 transition-all duration-150 h-16 md:h-20;
 }
@@ -11,9 +13,9 @@
 }
 
 .link:focus {
-  @apply outline-none text-zinc-100 ring-2 ring-pink-500 ring-opacity-50;
+  @apply outline-hidden text-zinc-100 ring-2 ring-pink-500/50;
 }
 
 .logo {
-  @apply cursor-pointer rounded-full transform duration-100 ease-in-out;
+  @apply cursor-pointer rounded-full duration-100 ease-in-out;
 }

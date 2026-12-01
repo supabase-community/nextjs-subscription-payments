@@ -25,7 +25,7 @@ When deploying this template, the sequence of steps is important. Follow the ste
 
 #### Vercel Deploy Button
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fsupabase-community%2Fnextjs-subscription-payments&env=NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,STRIPE_SECRET_KEY&envDescription=Enter%20your%20Stripe%20API%20keys.&envLink=https%3A%2F%2Fdashboard.stripe.com%2Fapikeys&project-name=nextjs-subscription-payments&repository-name=nextjs-subscription-payments&integration-ids=oac_VqOgBHqhEoFTPzGkPd7L0iH6&external-id=https%3A%2F%2Fgithub.com%2Fsupabase-community%2Fnextjs-subscription-payments%2Ftree%2Fmain)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fsupabase-community%2Fnextjs-subscription-payments&env=STRIPE_SECRET_KEY&envDescription=Enter%20your%20Stripe%20secret%20key.&envLink=https%3A%2F%2Fdashboard.stripe.com%2Fapikeys&project-name=nextjs-subscription-payments&repository-name=nextjs-subscription-payments&integration-ids=oac_VqOgBHqhEoFTPzGkPd7L0iH6&external-id=https%3A%2F%2Fgithub.com%2Fsupabase-community%2Fnextjs-subscription-payments%2Ftree%2Fmain)
 
 The Vercel Deployment will create a new repository with this template on your GitHub account and guide you through a new Supabase project creation. The [Supabase Vercel Deploy Integration](https://vercel.com/integrations/supabase) will set up the necessary Supabase environment variables and run the [SQL migrations](./supabase/migrations/20230530034630_init.sql) to set up the Database schema on your account. You can inspect the created tables in your project's [Table editor](https://app.supabase.com/project/_/editor).
 
@@ -53,7 +53,7 @@ Otherwise, navigate to the [SQL Editor](https://supabase.com/dashboard/project/_
 
 If you've deployed this template via the "Deploy to Vercel" button above, you can skip this step. The Supabase Vercel Integration will have set your environment variables for you. You can check this by going to your Vercel project settings, and clicking on 'Environment variables', there will be a list of environment variables with the Supabase icon displayed next to them.
 
-Otherwise navigate to the [API settings](https://app.supabase.com/project/_/settings/api) and paste them into the Vercel deployment interface. Copy project API keys and paste into the `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` fields, and copy the project URL and paste to Vercel as `NEXT_PUBLIC_SUPABASE_URL`.
+Otherwise navigate to the [API Keys settings](https://supabase.com/dashboard/project/_/settings/api-keys) and paste them into the Vercel deployment interface. Copy the publishable key (`sb_publishable_…`) into `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and the secret key (`sb_secret_…`) into `SUPABASE_SECRET_KEY`, and copy the project URL and paste to Vercel as `NEXT_PUBLIC_SUPABASE_URL`. The secret key bypasses Row Level Security, so keep it server-only.
 
 Congrats, this completes the Supabase setup, almost there!
 
@@ -81,7 +81,7 @@ We need to create a webhook in the `Developers` section of Stripe. Pictured in t
 4. Click "Continue" and select "Webhook endpoint" as the destination type.
 5. Enter your production deployment URL followed by `/api/webhooks` for the endpoint URL. (e.g. `https://your-deployment-url.vercel.app/api/webhooks`)
 6. Copy the `Signing secret` as we'll need that in the next step (e.g `whsec_xxx`) (/!\ be careful not to copy the webhook id `we_xxxx`).
-7. In addition to the `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` and the `STRIPE_SECRET_KEY` we've set earlier during deployment, we need to add the webhook secret as `STRIPE_WEBHOOK_SECRET` env var.
+7. In addition to the `STRIPE_SECRET_KEY` we've set earlier during deployment, we need to add the webhook secret as `STRIPE_WEBHOOK_SECRET` env var.
 
 #### Redeploy with new env vars
 
@@ -126,7 +126,7 @@ If you haven't already done so, clone your Github repository to your local machi
 
 ### Install dependencies
 
-Ensure you have [pnpm](https://pnpm.io/installation) installed and run:
+Ensure you have [Node.js](https://nodejs.org/) 22 or later and [pnpm](https://pnpm.io/installation) installed, and run:
 
 ```bash
 pnpm install
@@ -147,17 +147,13 @@ If you don't intend to use a local Supabase instance for development and testing
 pnpm dlx vercel env pull .env.local
 ```
 
-Running this command will create a new `.env.local` file in your project folder. For security purposes, you will need to set the `SUPABASE_SERVICE_ROLE_KEY` manually from your [Supabase dashboard](https://app.supabase.io/) (`Settings > API`). If you are not using a local Supabase instance, you should also change the `--local` flag to `--linked' or '--project-id <string>' in the `supabase:generate-types` script in `package.json`.(see -> [https://supabase.com/docs/reference/cli/supabase-gen-types-typescript])
+Running this command will create a new `.env.local` file in your project folder. For security purposes, you will need to set the `SUPABASE_SECRET_KEY` manually from your [Supabase dashboard](https://supabase.com/dashboard/project/_/settings/api-keys) (`Settings > API Keys`). If you are not using a local Supabase instance, you should also add the `--linked` or `--project-id <string>` flag to the `supabase:generate-types` script in `package.json`, since the CLI targets your local instance by default (see the [CLI reference](https://supabase.com/docs/reference/cli/supabase-gen-types-typescript)).
 
 ### Local development with Supabase
 
 It's highly recommended to use a local Supabase instance for development and testing. We have provided a set of custom commands for this in `package.json`.
 
-First, you will need to install [Docker](https://www.docker.com/get-started/). You will also need to install the [Supabase CLI](https://supabase.com/docs/guides/cli/getting-started):
-
-```bash
-brew install supabase/tap/supabase
-```
+First, you will need to install [Docker](https://www.docker.com/get-started/). The [Supabase CLI](https://supabase.com/docs/guides/cli/getting-started) is a dev dependency of this project, so `pnpm install` already installed it and the `pnpm supabase:*` commands below use it.
 
 Next, copy or rename:
 
@@ -172,7 +168,7 @@ pnpm supabase:start
 
 The terminal output will provide you with URLs to access the different services within the Supabase stack. The Supabase Studio is where you can make changes to your local database instance.
 
-Copy the value for the `service_role_key` and paste it as the value for the `SUPABASE_SERVICE_ROLE_KEY` in your `.env.local` file.
+Copy the `Secret` key (`sb_secret_…`) and paste it as the value for `SUPABASE_SECRET_KEY` in your `.env.local` file. The publishable key in `.env.local.example` is already the default key for a local instance.
 
 You can print out these URLs at any time with the following command:
 
@@ -241,7 +237,7 @@ Next, start local webhook forwarding:
 pnpm stripe:listen
 ```
 
-Running this Stripe command will print a webhook secret (such as, `whsec_***`) to the console. Set `STRIPE_WEBHOOK_SECRET` to this value in your `.env.local` file. If you haven't already, you should also set `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` and `STRIPE_SECRET_KEY` in your `.env.local` file using the **test mode**(!) keys from your Stripe dashboard.
+Running this Stripe command will print a webhook secret (such as, `whsec_***`) to the console. Set `STRIPE_WEBHOOK_SECRET` to this value in your `.env.local` file. If you haven't already, you should also set `STRIPE_SECRET_KEY` in your `.env.local` file using the **test mode**(!) keys from your Stripe dashboard.
 
 ### Run the Next.js client
 
