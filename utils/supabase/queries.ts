@@ -2,7 +2,7 @@ import { SupabaseClient } from '@supabase/supabase-js';
 import { cache } from 'react';
 import { Database } from '@/types_db';
 
-type TypedSupabaseClient = SupabaseClient<Database> | any;
+type TypedSupabaseClient = SupabaseClient<Database>;
 
 export const getUser = cache(async (supabase: TypedSupabaseClient) => {
   const {

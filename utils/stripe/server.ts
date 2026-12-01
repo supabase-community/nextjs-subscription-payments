@@ -15,7 +15,8 @@ type Price = Tables<'prices'>;
 
 type CheckoutResponse = {
   errorRedirect?: string;
-  sessionId?: string;
+  // URL of the Stripe-hosted Checkout page to send the user to
+  url?: string;
 };
 
 export async function checkoutWithStripe(
@@ -24,7 +25,9 @@ export async function checkoutWithStripe(
 ): Promise<CheckoutResponse> {
   try {
     if (!stripe) {
-      throw new Error('Stripe is not configured. Please set STRIPE_SECRET_KEY environment variable.');
+      throw new Error(
+        'Stripe is not configured. Please set STRIPE_SECRET_KEY environment variable.'
+      );
     }
 
     // Get the user from Supabase auth
@@ -97,8 +100,8 @@ export async function checkoutWithStripe(
     }
 
     // Instead of returning a Response, just return the data or error.
-    if (session) {
-      return { sessionId: session.id };
+    if (session?.url) {
+      return { url: session.url };
     } else {
       throw new Error('Unable to create checkout session.');
     }
@@ -126,7 +129,9 @@ export async function checkoutWithStripe(
 export async function createStripePortal(currentPath: string) {
   try {
     if (!stripe) {
-      throw new Error('Stripe is not configured. Please set STRIPE_SECRET_KEY environment variable.');
+      throw new Error(
+        'Stripe is not configured. Please set STRIPE_SECRET_KEY environment variable.'
+      );
     }
 
     const supabase = await createClient();

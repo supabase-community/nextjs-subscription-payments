@@ -1,59 +1,92 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+@import 'tw-animate-css';
 
-*,
-*:before,
-*:after {
-  box-sizing: inherit;
+/* `dark:` styles apply inside an element with data-theme="dark", not from the OS setting. */
+@custom-variant dark (&:is([data-theme="dark"] *));
+
+/*
+  Tailwind CSS v4 changed a few defaults. These base styles keep the template
+  looking as it did with Tailwind CSS v3:
+  - borders default to `currentcolor` (v3: gray-200)
+  - placeholders default to the text color at 50% opacity (v3: gray-400)
+  - buttons default to `cursor: default` (v3: pointer)
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
-*:focus:not(ol) {
-  @apply outline-none ring-2 ring-pink-500 ring-opacity-50;
+/* Global styles live in the base layer so utility classes can still override them. */
+@layer base {
+  *,
+  *:before,
+  *:after {
+    box-sizing: inherit;
+  }
+
+  *:focus:not(ol) {
+    @apply ring-2 ring-pink-500/50 outline-hidden;
+  }
+
+  html {
+    height: 100%;
+    box-sizing: border-box;
+    touch-action: manipulation;
+    font-feature-settings:
+      'case' 1,
+      'rlig' 1,
+      'calt' 0;
+  }
+
+  html,
+  body {
+    font-family:
+      -apple-system, system-ui, BlinkMacSystemFont, 'Helvetica Neue',
+      'Helvetica', sans-serif;
+    text-rendering: optimizeLegibility;
+    -moz-osx-font-smoothing: grayscale;
+    @apply bg-zinc-800 text-white antialiased;
+  }
+
+  body {
+    position: relative;
+    min-height: 100%;
+    margin: 0;
+  }
+
+  a {
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  }
+
+  p a {
+    @apply hover:underline;
+  }
 }
 
-html {
-  height: 100%;
-  box-sizing: border-box;
-  touch-action: manipulation;
-  font-feature-settings:
-    'case' 1,
-    'rlig' 1,
-    'calt' 0;
-}
+@layer components {
+  .animated {
+    -webkit-animation-duration: 1s;
+    animation-duration: 1s;
+    -webkit-animation-fill-mode: both;
+    animation-fill-mode: both;
+  }
 
-html,
-body {
-  font-family: -apple-system, system-ui, BlinkMacSystemFont, 'Helvetica Neue',
-    'Helvetica', sans-serif;
-  text-rendering: optimizeLegibility;
-  -moz-osx-font-smoothing: grayscale;
-  @apply text-white bg-zinc-800 antialiased;
-}
-
-body {
-  position: relative;
-  min-height: 100%;
-  margin: 0;
-}
-
-a {
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
-}
-
-p a {
-  @apply hover:underline;
-}
-
-.animated {
-  -webkit-animation-duration: 1s;
-  animation-duration: 1s;
-  -webkit-animation-duration: 1s;
-  animation-duration: 1s;
-  -webkit-animation-fill-mode: both;
-  animation-fill-mode: both;
-}
-
-.height-screen-helper {
-  min-height: calc(100vh - 80px);
+  .height-screen-helper {
+    min-height: calc(100vh - 80px);
+  }
 }

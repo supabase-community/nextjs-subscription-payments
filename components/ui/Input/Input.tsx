@@ -1,9 +1,12 @@
 import React, { InputHTMLAttributes, ChangeEvent } from 'react';
-import cn from 'classnames';
+import { cn } from '@/utils/cn';
 
 import s from './Input.module.css';
 
-interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange'> {
+interface Props extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  'onChange'
+> {
   className?: string;
   onChange: (value: string) => void;
 }

@@ -29,7 +29,9 @@ export async function POST(req: Request) {
 
   try {
     if (!stripe || !sig || !webhookSecret)
-      return new Response('Stripe or webhook configuration not found.', { status: 400 });
+      return new Response('Stripe or webhook configuration not found.', {
+        status: 400
+      });
     event = stripe.webhooks.constructEvent(body, sig, webhookSecret);
     console.log(`🔔  Webhook received: ${event.type}`);
   } catch (err: unknown) {
