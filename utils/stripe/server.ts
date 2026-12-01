@@ -25,7 +25,9 @@ export async function checkoutWithStripe(
 ): Promise<CheckoutResponse> {
   try {
     if (!stripe) {
-      throw new Error('Stripe is not configured. Please set STRIPE_SECRET_KEY environment variable.');
+      throw new Error(
+        'Stripe is not configured. Please set STRIPE_SECRET_KEY environment variable.'
+      );
     }
 
     // Get the user from Supabase auth
@@ -127,7 +129,9 @@ export async function checkoutWithStripe(
 export async function createStripePortal(currentPath: string) {
   try {
     if (!stripe) {
-      throw new Error('Stripe is not configured. Please set STRIPE_SECRET_KEY environment variable.');
+      throw new Error(
+        'Stripe is not configured. Please set STRIPE_SECRET_KEY environment variable.'
+      );
     }
 
     const supabase = await createClient();

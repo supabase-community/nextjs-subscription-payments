@@ -58,9 +58,9 @@ export default async function SignIn({
   }
 
   return (
-    <div className="flex justify-center height-screen-helper">
-      <div className="flex flex-col justify-between max-w-lg p-3 m-auto w-80 ">
-        <div className="flex justify-center pb-12 ">
+    <div className="height-screen-helper flex justify-center">
+      <div className="m-auto flex w-80 max-w-lg flex-col justify-between p-3">
+        <div className="flex justify-center pb-12">
           <Logo width="64px" height="64px" />
         </div>
         <Card
@@ -75,9 +75,7 @@ export default async function SignIn({
           }
         >
           {viewProp === 'password_signin' && (
-            <PasswordSignIn
-              allowEmail={allowEmail}
-            />
+            <PasswordSignIn allowEmail={allowEmail} />
           )}
           {viewProp === 'email_signin' && (
             <EmailSignIn
@@ -91,12 +89,8 @@ export default async function SignIn({
               disableButton={disable_button}
             />
           )}
-          {viewProp === 'update_password' && (
-            <UpdatePassword />
-          )}
-          {viewProp === 'signup' && (
-            <SignUp allowEmail={allowEmail} />
-          )}
+          {viewProp === 'update_password' && <UpdatePassword />}
+          {viewProp === 'signup' && <SignUp allowEmail={allowEmail} />}
           {viewProp !== 'update_password' &&
             viewProp !== 'signup' &&
             allowOauth && (

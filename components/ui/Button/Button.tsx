@@ -49,7 +49,7 @@ export default function Button({
     >
       {children}
       {loading && (
-        <i className="flex pl-2 m-0">
+        <i className="m-0 flex pl-2">
           <LoadingDots />
         </i>
       )}

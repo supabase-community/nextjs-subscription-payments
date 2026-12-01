@@ -53,10 +53,7 @@ export default function Pricing({ user, products, subscription }: Props) {
       return router.push('/signin/signup');
     }
 
-    const { errorRedirect, url } = await checkoutWithStripe(
-      price,
-      currentPath
-    );
+    const { errorRedirect, url } = await checkoutWithStripe(price, currentPath);
 
     if (errorRedirect) {
       setPriceIdLoading(undefined);
@@ -81,8 +78,8 @@ export default function Pricing({ user, products, subscription }: Props) {
   if (!products.length) {
     return (
       <section className="bg-black">
-        <div className="max-w-6xl px-4 py-8 mx-auto sm:py-24 sm:px-6 lg:px-8">
-          <div className="sm:flex sm:flex-col sm:align-center"></div>
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-24 lg:px-8">
+          <div className="sm:align-center sm:flex sm:flex-col"></div>
           <p className="text-4xl font-extrabold text-white sm:text-center sm:text-6xl">
             No subscription pricing plans found. Create them in your{' '}
             <a
@@ -102,25 +99,25 @@ export default function Pricing({ user, products, subscription }: Props) {
   } else {
     return (
       <section className="bg-black">
-        <div className="max-w-6xl px-4 py-8 mx-auto sm:py-24 sm:px-6 lg:px-8">
-          <div className="sm:flex sm:flex-col sm:align-center">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-24 lg:px-8">
+          <div className="sm:align-center sm:flex sm:flex-col">
             <h1 className="text-4xl font-extrabold text-white sm:text-center sm:text-6xl">
               Pricing Plans
             </h1>
-            <p className="max-w-2xl m-auto mt-5 text-xl text-zinc-200 sm:text-center sm:text-2xl">
+            <p className="m-auto mt-5 max-w-2xl text-xl text-zinc-200 sm:text-center sm:text-2xl">
               Start building for free, then add a site plan to go live. Account
               plans unlock additional features.
             </p>
-            <div className="relative self-center mt-6 bg-zinc-900 rounded-lg p-0.5 flex sm:mt-8 border border-zinc-800">
+            <div className="relative mt-6 flex self-center rounded-lg border border-zinc-800 bg-zinc-900 p-0.5 sm:mt-8">
               {intervals.includes('month') && (
                 <button
                   onClick={() => setBillingInterval('month')}
                   type="button"
                   className={`${
                     billingInterval === 'month'
-                      ? 'relative w-1/2 bg-zinc-700 border-zinc-800 shadow-xs text-white'
-                      : 'ml-0.5 relative w-1/2 border border-transparent text-zinc-400'
-                  } rounded-md m-1 py-2 text-sm font-medium whitespace-nowrap focus:outline-hidden focus:ring-2 focus:ring-pink-500/50 focus:z-10 sm:w-auto sm:px-8`}
+                      ? 'relative w-1/2 border-zinc-800 bg-zinc-700 text-white shadow-xs'
+                      : 'relative ml-0.5 w-1/2 border border-transparent text-zinc-400'
+                  } m-1 rounded-md py-2 text-sm font-medium whitespace-nowrap focus:z-10 focus:ring-2 focus:ring-pink-500/50 focus:outline-hidden sm:w-auto sm:px-8`}
                 >
                   Monthly billing
                 </button>
@@ -131,16 +128,16 @@ export default function Pricing({ user, products, subscription }: Props) {
                   type="button"
                   className={`${
                     billingInterval === 'year'
-                      ? 'relative w-1/2 bg-zinc-700 border-zinc-800 shadow-xs text-white'
-                      : 'ml-0.5 relative w-1/2 border border-transparent text-zinc-400'
-                  } rounded-md m-1 py-2 text-sm font-medium whitespace-nowrap focus:outline-hidden focus:ring-2 focus:ring-pink-500/50 focus:z-10 sm:w-auto sm:px-8`}
+                      ? 'relative w-1/2 border-zinc-800 bg-zinc-700 text-white shadow-xs'
+                      : 'relative ml-0.5 w-1/2 border border-transparent text-zinc-400'
+                  } m-1 rounded-md py-2 text-sm font-medium whitespace-nowrap focus:z-10 focus:ring-2 focus:ring-pink-500/50 focus:outline-hidden sm:w-auto sm:px-8`}
                 >
                   Yearly billing
                 </button>
               )}
             </div>
           </div>
-          <div className="mt-12 space-y-0 sm:mt-16 flex flex-wrap justify-center gap-6 lg:max-w-4xl lg:mx-auto xl:max-w-none xl:mx-0">
+          <div className="mt-12 flex flex-wrap justify-center gap-6 space-y-0 sm:mt-16 lg:mx-auto lg:max-w-4xl xl:mx-0 xl:max-w-none">
             {products.map((product) => {
               const price = product?.prices?.find(
                 (price) => price.interval === billingInterval
@@ -155,7 +152,7 @@ export default function Pricing({ user, products, subscription }: Props) {
                 <div
                   key={product.id}
                   className={cn(
-                    'flex flex-col rounded-lg shadow-xs divide-y divide-zinc-600 bg-zinc-900',
+                    'flex flex-col divide-y divide-zinc-600 rounded-lg bg-zinc-900 shadow-xs',
                     {
                       'border border-pink-500': subscription
                         ? product.name === subscription?.prices?.products?.name
@@ -167,12 +164,12 @@ export default function Pricing({ user, products, subscription }: Props) {
                   )}
                 >
                   <div className="p-6">
-                    <h2 className="text-2xl font-semibold leading-6 text-white">
+                    <h2 className="text-2xl leading-6 font-semibold text-white">
                       {product.name}
                     </h2>
                     <p className="mt-4 text-zinc-300">{product.description}</p>
                     <p className="mt-8">
-                      <span className="text-5xl font-extrabold white">
+                      <span className="white text-5xl font-extrabold">
                         {priceString}
                       </span>
                       <span className="text-base font-medium text-zinc-100">
@@ -184,7 +181,7 @@ export default function Pricing({ user, products, subscription }: Props) {
                       type="button"
                       loading={priceIdLoading === price.id}
                       onClick={() => handleStripeCheckout(price)}
-                      className="block w-full py-2 mt-8 text-sm font-semibold text-center text-white rounded-md hover:bg-zinc-900"
+                      className="mt-8 block w-full rounded-md py-2 text-center text-sm font-semibold text-white hover:bg-zinc-900"
                     >
                       {subscription ? 'Manage' : 'Subscribe'}
                     </Button>

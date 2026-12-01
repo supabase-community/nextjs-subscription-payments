@@ -76,8 +76,9 @@ We need to create a webhook in the `Developers` section of Stripe. Pictured in t
    - `checkout.session.*`
    - `invoice.*`
    - `subscription.*`
-   
+
    Alternatively, you can select "All events" but be aware you may need to create separate destinations for different payload styles.
+
 4. Click "Continue" and select "Webhook endpoint" as the destination type.
 5. Enter your production deployment URL followed by `/api/webhooks` for the endpoint URL. (e.g. `https://your-deployment-url.vercel.app/api/webhooks`)
 6. Copy the `Signing secret` as we'll need that in the next step (e.g `whsec_xxx`) (/!\ be careful not to copy the webhook id `we_xxxx`).

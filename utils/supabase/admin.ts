@@ -89,7 +89,8 @@ const deletePriceRecord = async (price: Stripe.Price) => {
     .from('prices')
     .delete()
     .eq('id', price.id);
-  if (deletionError) throw new Error(`Price deletion failed: ${deletionError.message}`);
+  if (deletionError)
+    throw new Error(`Price deletion failed: ${deletionError.message}`);
   console.log(`Price deleted: ${price.id}`);
 };
 
@@ -105,7 +106,9 @@ const upsertCustomerToSupabase = async (uuid: string, customerId: string) => {
     });
 
   if (upsertError)
-    throw new Error(`Supabase customer record creation failed: ${upsertError.message}`);
+    throw new Error(
+      `Supabase customer record creation failed: ${upsertError.message}`
+    );
 
   const { data: mapped, error: readError } = await supabaseAdmin
     .from('customers')
@@ -114,14 +117,18 @@ const upsertCustomerToSupabase = async (uuid: string, customerId: string) => {
     .single();
 
   if (readError || !mapped?.stripe_customer_id)
-    throw new Error(`Supabase customer record lookup failed: ${readError?.message ?? 'no Stripe customer ID'}`);
+    throw new Error(
+      `Supabase customer record lookup failed: ${readError?.message ?? 'no Stripe customer ID'}`
+    );
 
   return mapped.stripe_customer_id;
 };
 
 const createCustomerInStripe = async (uuid: string, email: string) => {
   if (!stripe) {
-    throw new Error('Stripe API key not configured. Unable to create customer.');
+    throw new Error(
+      'Stripe API key not configured. Unable to create customer.'
+    );
   }
   const customerData = { metadata: { supabaseUUID: uuid }, email: email };
   const newCustomer = await stripe.customers.create(customerData);
@@ -138,7 +145,9 @@ const createOrRetrieveCustomer = async ({
   uuid: string;
 }) => {
   if (!stripe) {
-    throw new Error('Stripe API key not configured. Unable to create or retrieve customer.');
+    throw new Error(
+      'Stripe API key not configured. Unable to create or retrieve customer.'
+    );
   }
 
   // Check if the customer already exists in Supabase
@@ -216,7 +225,9 @@ const copyBillingDetailsToCustomer = async (
   payment_method: Stripe.PaymentMethod
 ) => {
   if (!stripe) {
-    throw new Error('Stripe API key not configured. Unable to update customer.');
+    throw new Error(
+      'Stripe API key not configured. Unable to update customer.'
+    );
   }
   //Todo: check this assertion
   const customer = payment_method.customer as string;
@@ -236,7 +247,8 @@ const copyBillingDetailsToCustomer = async (
     }
   });
   // The details for the payment method's type, e.g. `payment_method.card` for cards
-  const details = payment_method[payment_method.type as keyof Stripe.PaymentMethod];
+  const details =
+    payment_method[payment_method.type as keyof Stripe.PaymentMethod];
   const { error: updateError } = await supabaseAdmin
     .from('users')
     .update({
@@ -245,7 +257,8 @@ const copyBillingDetailsToCustomer = async (
         details && typeof details === 'object' ? ({ ...details } as Json) : null
     })
     .eq('id', uuid);
-  if (updateError) throw new Error(`Customer update failed: ${updateError.message}`);
+  if (updateError)
+    throw new Error(`Customer update failed: ${updateError.message}`);
 };
 
 const manageSubscriptionStatusChange = async (
@@ -254,7 +267,9 @@ const manageSubscriptionStatusChange = async (
   createAction = false
 ) => {
   if (!stripe) {
-    throw new Error('Stripe API key not configured. Unable to manage subscription.');
+    throw new Error(
+      'Stripe API key not configured. Unable to manage subscription.'
+    );
   }
   // Get customer's UUID from mapping table.
   const { data: customerData, error: noCustomerError } = await supabaseAdmin
@@ -308,7 +323,9 @@ const manageSubscriptionStatusChange = async (
     .from('subscriptions')
     .upsert([subscriptionData]);
   if (upsertError)
-    throw new Error(`Subscription insert/update failed: ${upsertError.message}`);
+    throw new Error(
+      `Subscription insert/update failed: ${upsertError.message}`
+    );
   console.log(
     `Inserted/updated subscription [${subscription.id}] for user [${uuid}]`
   );

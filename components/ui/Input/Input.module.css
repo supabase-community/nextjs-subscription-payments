@@ -1,7 +1,7 @@
 @reference '../../../styles/main.css';
 
 .root {
-  @apply bg-black py-2 px-3 w-full appearance-none transition duration-150 ease-in-out border border-zinc-500 text-zinc-200;
+  @apply w-full appearance-none border border-zinc-500 bg-black px-3 py-2 text-zinc-200 transition duration-150 ease-in-out;
 }
 
 .root:focus {

@@ -40,7 +40,7 @@
   }
 
   *:focus:not(ol) {
-    @apply outline-hidden ring-2 ring-pink-500/50;
+    @apply ring-2 ring-pink-500/50 outline-hidden;
   }
 
   html {
@@ -55,11 +55,12 @@
 
   html,
   body {
-    font-family: -apple-system, system-ui, BlinkMacSystemFont, 'Helvetica Neue',
+    font-family:
+      -apple-system, system-ui, BlinkMacSystemFont, 'Helvetica Neue',
       'Helvetica', sans-serif;
     text-rendering: optimizeLegibility;
     -moz-osx-font-smoothing: grayscale;
-    @apply text-white bg-zinc-800 antialiased;
+    @apply bg-zinc-800 text-white antialiased;
   }
 
   body {
